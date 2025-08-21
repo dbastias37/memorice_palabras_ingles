@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🎯 Memorice de Palabras en Inglés 🎯</title>
+    <title>Memorice de Palabras en Inglés</title>
     <style>
         * {
             margin: 0;
@@ -19,653 +19,801 @@
             flex-direction: column;
             align-items: center;
             padding: 20px;
+            color: #333;
+            overflow-x: auto;
         }
 
         .header {
             text-align: center;
+            margin-bottom: 20px;
             color: white;
-            margin-bottom: 30px;
         }
 
         .header h1 {
-            font-size: 2.5rem;
+            font-size: 2.5em;
             margin-bottom: 10px;
             text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
         }
 
-        .header p {
-            font-size: 1.2rem;
-            opacity: 0.9;
-        }
-
-        /* Pantalla de selección de grupos */
-        .group-selection {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-            max-width: 1000px;
-            width: 100%;
-        }
-
-        .group-card {
-            background: rgba(255, 255, 255, 0.95);
+        .score-board {
+            display: flex;
+            gap: 30px;
+            background: rgba(255,255,255,0.9);
+            padding: 15px 30px;
             border-radius: 15px;
-            padding: 25px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-        }
-
-        .group-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-        }
-
-        .group-card h3 {
-            font-size: 1.5rem;
-            margin-bottom: 15px;
-            color: #333;
-        }
-
-        .group-preview {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            font-size: 0.9rem;
-            color: #666;
-        }
-
-        .preview-item {
-            background: #f0f0f0;
-            padding: 8px;
-            border-radius: 5px;
-            text-align: center;
-        }
-
-        /* Pantalla del juego */
-        .game-container {
-            display: none;
-            width: 100%;
-            max-width: 1200px;
-        }
-
-        .game-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: rgba(255, 255, 255, 0.1);
-            padding: 15px 25px;
-            border-radius: 10px;
             margin-bottom: 20px;
-            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
         }
 
-        .stats {
-            display: flex;
-            gap: 20px;
-        }
-
-        .stat-item {
+        .score-item {
             text-align: center;
-        }
-
-        .stat-value {
-            font-size: 1.5rem;
             font-weight: bold;
         }
 
-        .stat-label {
-            font-size: 0.9rem;
-            opacity: 0.8;
+        .score-number {
+            font-size: 1.5em;
+            color: #4CAF50;
         }
 
-        .controls {
-            display: flex;
-            gap: 10px;
-        }
-
-        .btn {
-            background: #4CAF50;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 0.9rem;
-            transition: all 0.3s ease;
-        }
-
-        .btn:hover {
-            background: #45a049;
-            transform: translateY(-2px);
-        }
-
-        .btn-secondary {
-            background: #2196F3;
-        }
-
-        .btn-secondary:hover {
-            background: #1976D2;
-        }
-
-        .game-board {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 10px;
-            margin-bottom: 30px;
-        }
-
-        .card {
-            aspect-ratio: 1;
-            background: linear-gradient(45deg, #FFD700, #FFA500);
-            border-radius: 10px;
-            cursor: pointer;
-            position: relative;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-        }
-
-        .card.flipped {
-            opacity: 0.3;
-        }
-
-        .card-back {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: linear-gradient(45deg, #FFD700, #FFA500);
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2rem;
-            color: #8B4513;
-            transition: opacity 0.3s ease;
-        }
-
-        .card-front {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: white;
-            border-radius: 10px;
+        .game-container {
             display: flex;
             flex-direction: column;
             align-items: center;
+            gap: 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            max-width: 500px;
+        }
+
+        .card {
+            width: 70px;
+            height: 70px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            transform-style: preserve-3d;
+            z-index: 1;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+            z-index: 10;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+            z-index: 20;
+        }
+
+        .card.selected {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .card.matched {
+            opacity: 0.5;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .card.flying {
+            animation: flyToCollection 0.8s ease-in-out forwards;
+            z-index: 1000;
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
             justify-content: center;
-            text-align: center;
-            padding: 10px;
-            opacity: 0;
-            transition: opacity 0.3s ease;
+            align-items: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
         }
 
-        .card.revealed .card-back {
-            opacity: 0;
+        .card-back {
+            background: linear-gradient(45deg, #8B4513, #D2691E);
+            border: 3px solid #654321;
+            position: relative;
+            overflow: hidden;
         }
 
-        .card.revealed .card-front {
-            opacity: 1;
+        .card-back::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 35px;
+            height: 35px;
+            background: radial-gradient(circle, #FFD700, #FFA500);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: inset 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .card-back::after {
+            content: 'EN';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 18px;
+            color: #8B0000;
+            font-weight: bold;
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #fff, #f8f8f8);
+            border: 2px solid #ddd;
+            transform: rotateY(180deg);
+            padding: 8px;
         }
 
         .english-word {
-            font-size: 1.2rem;
+            font-size: 14px;
             font-weight: bold;
-            color: #2196F3;
-            margin-bottom: 5px;
+            color: #333;
+            margin-bottom: 3px;
+            line-height: 1;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .spanish-word {
-            font-size: 0.9rem;
+            font-size: 8px;
             color: #666;
+            text-align: center;
+            line-height: 1;
+            margin-bottom: 2px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
-        /* Área de colección */
+        .pronunciation {
+            font-size: 7px;
+            color: #888;
+            font-style: italic;
+            text-align: center;
+            line-height: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
         .collection-area {
-            background: rgba(255, 255, 255, 0.9);
+            background: rgba(255,255,255,0.9);
             border-radius: 15px;
             padding: 20px;
-            margin-top: 20px;
-        }
-
-        .collection-title {
-            text-align: center;
-            font-size: 1.3rem;
-            color: #333;
-            margin-bottom: 20px;
-        }
-
-        .collection-slots {
             display: flex;
-            justify-content: center;
             gap: 30px;
+            align-items: center;
+            min-height: 350px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
         }
 
         .collection-slot {
             width: 300px;
             height: 300px;
             border: 3px dashed #ccc;
-            border-radius: 15px;
+            border-radius: 10px;
             display: flex;
             flex-direction: column;
-            align-items: center;
             justify-content: center;
+            align-items: center;
             background: #f9f9f9;
             transition: all 0.3s ease;
         }
 
         .collection-slot.filled {
             border-color: #4CAF50;
-            background: white;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            background: #e8f5e8;
         }
 
         .collection-card {
-            text-align: center;
+            width: 290px;
+            height: 290px;
+            background: linear-gradient(135deg, #fff, #f8f8f8);
+            border: 2px solid #4CAF50;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
             padding: 20px;
         }
 
-        .collection-english {
-            font-size: 80px;
+        .collection-card .english-word {
+            font-size: 60px;
             font-weight: bold;
-            color: #2196F3;
-            margin-bottom: 15px;
-        }
-
-        .collection-spanish {
-            font-size: 24px;
             color: #333;
             margin-bottom: 10px;
+            word-wrap: break-word;
+            hyphens: auto;
+            text-align: center;
         }
 
-        .collection-pronunciation {
+        .collection-card .spanish-word {
             font-size: 20px;
             color: #666;
+            text-align: center;
+            line-height: 1.2;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .collection-card .pronunciation {
+            font-size: 16px;
+            color: #888;
             font-style: italic;
         }
 
-        .slot-label {
-            color: #999;
-            font-size: 1.1rem;
-        }
-
-        /* Mensajes */
-        .message {
-            text-align: center;
-            margin: 20px 0;
-            padding: 15px;
-            border-radius: 10px;
-            font-size: 1.1rem;
-            display: none;
-        }
-
-        .message.success {
-            background: rgba(76, 175, 80, 0.9);
-            color: white;
-        }
-
-        .message.error {
-            background: rgba(244, 67, 54, 0.9);
-            color: white;
-        }
-
-        .continue-btn {
-            background: #FF9800;
-            margin-top: 10px;
-        }
-
-        .continue-btn:hover {
-            background: #F57C00;
-        }
-
-        /* Pantalla de victoria */
-        .victory-screen {
-            display: none;
-            text-align: center;
-            background: rgba(255, 255, 255, 0.95);
-            padding: 40px;
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-        }
-
-        .victory-title {
-            font-size: 2.5rem;
-            color: #4CAF50;
-            margin-bottom: 20px;
-        }
-
-        .victory-stats {
-            font-size: 1.2rem;
-            color: #333;
-            margin-bottom: 30px;
-            line-height: 1.6;
-        }
-
-        .victory-buttons {
+        .action-buttons {
             display: flex;
-            justify-content: center;
             gap: 15px;
         }
 
-        /* Responsive */
-        @media (max-width: 768px) {
-            .header h1 {
-                font-size: 2rem;
-            }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
 
-            .game-board {
-                grid-template-columns: repeat(4, 1fr);
-            }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+        }
 
-            .collection-slots {
-                flex-direction: column;
-                align-items: center;
-            }
+        .btn-continue {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+        }
 
-            .collection-slot {
-                width: 250px;
-                height: 250px;
-            }
+        .btn-reset {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+            color: white;
+        }
 
-            .collection-english {
-                font-size: 60px;
-            }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
 
-            .collection-spanish {
-                font-size: 20px;
-            }
+        .message {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
 
-            .collection-pronunciation {
-                font-size: 16px;
-            }
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
 
-            .game-header {
-                flex-direction: column;
-                gap: 15px;
-            }
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
 
-            .stats {
-                justify-content: center;
-            }
+        .group-selection {
+            background: rgba(255,255,255,0.95);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+            max-width: 800px;
+            margin: 20px;
+        }
 
-            .group-selection {
-                grid-template-columns: 1fr;
-            }
+        .group-selection h2 {
+            color: #4CAF50;
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .group-selection p {
+            font-size: 1.1em;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .groups-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .group-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border: 3px solid #dee2e6;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .group-card:hover {
+            transform: translateY(-5px);
+            border-color: #4CAF50;
+            background: linear-gradient(135deg, #e8f5e8, #d4edda);
+            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.3);
+        }
+
+        .group-card.selected {
+            border-color: #4CAF50;
+            background: linear-gradient(135deg, #e8f5e8, #d4edda);
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .group-card h3 {
+            font-size: 1.4em;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .group-card p {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .group-preview {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .preview-word {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .start-button {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .start-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        .start-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .back-button {
+            background: linear-gradient(135deg, #6c757d, #5a6268);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1em;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-left: 15px;
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(108, 117, 125, 0.3);
+        }
+
+        .victory {
+            background: rgba(255,255,255,0.95);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .victory h2 {
+            color: #4CAF50;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            animation: bounce 1s ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-20px); }
+            60% { transform: translateY(-10px); }
+        }
+
+        @keyframes flyToCollection {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2) translateY(-20px); }
+            100% { transform: scale(1) translateY(0); }
         }
 
         .hidden {
-            display: none !important;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 12px;
+                padding: 20px;
+                max-width: 95vw;
+            }
+            
+            .card {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .english-word {
+                font-size: 14px;
+            }
+            
+            .spanish-word {
+                font-size: 7px;
+            }
+            
+            .pronunciation {
+                font-size: 6px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .collection-slot {
+                width: 200px;
+                height: 200px;
+            }
+
+            .collection-card {
+                width: 190px;
+                height: 190px;
+                padding: 15px;
+            }
+
+            .collection-card .english-word {
+                font-size: 45px;
+                margin-bottom: 8px;
+            }
+
+            .collection-card .spanish-word {
+                font-size: 16px;
+                margin-bottom: 6px;
+            }
+
+            .collection-card .pronunciation {
+                font-size: 14px;
+            }
+
+            .collection-area {
+                flex-direction: column;
+                gap: 15px;
+                min-height: auto;
+                padding: 15px;
+            }
+
+            .action-buttons {
+                order: 2;
+            }
+
+            .groups-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .group-selection {
+                padding: 25px 15px;
+                margin: 10px;
+            }
+
+            .group-selection h2 {
+                font-size: 1.8em;
+            }
+
+            .group-card {
+                padding: 15px;
+            }
+
+            .start-button {
+                padding: 12px 30px;
+                font-size: 1.1em;
+            }
         }
     </style>
 </head>
 <body>
     <div class="header">
         <h1>🎯 Memorice de Palabras en Inglés 🎯</h1>
-        <p>Aprende inglés mientras juegas</p>
+        <p style="color: rgba(255,255,255,0.9); font-size: 1.1em; margin-top: 5px;">Elige tu categoría favorita y aprende jugando</p>
     </div>
 
-    <!-- Pantalla de selección de grupos -->
-    <div id="groupSelection" class="group-selection">
-        <!-- Los grupos se generarán dinámicamente -->
-    </div>
-
-    <!-- Pantalla del juego -->
-    <div id="gameContainer" class="game-container">
-        <div class="game-header">
-            <div class="stats">
-                <div class="stat-item">
-                    <div class="stat-value" id="pairsFound">0</div>
-                    <div class="stat-label">Pares</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value" id="attempts">0</div>
-                    <div class="stat-label">Intentos</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value" id="errors">0</div>
-                    <div class="stat-label">Errores</div>
-                </div>
-            </div>
-            <div class="controls">
-                <button class="btn btn-secondary" onclick="changeGroup()">Cambiar Grupo</button>
-                <button class="btn" onclick="newGame()">Nuevo Juego</button>
-            </div>
+    <div class="score-board">
+        <div class="score-item">
+            <div>Pares Encontrados</div>
+            <div class="score-number" id="pairsFound">0</div>
         </div>
-
-        <div id="gameBoard" class="game-board">
-            <!-- Las cartas se generarán dinámicamente -->
+        <div class="score-item">
+            <div>Errores</div>
+            <div class="score-number" id="errors">0</div>
         </div>
-
-        <div class="message" id="message">
-            <div id="messageText"></div>
-            <button class="btn continue-btn" id="continueBtn" onclick="continueGame()">Continuar</button>
-        </div>
-
-        <div class="collection-area">
-            <h3 class="collection-title">🎯 Área de Comparación</h3>
-            <div class="collection-slots">
-                <div class="collection-slot" id="slot1">
-                    <div class="slot-label">Primera Tarjeta</div>
-                </div>
-                <div class="collection-slot" id="slot2">
-                    <div class="slot-label">Segunda Tarjeta</div>
-                </div>
-            </div>
+        <div class="score-item">
+            <div>Intentos</div>
+            <div class="score-number" id="attempts">0</div>
         </div>
     </div>
 
-    <!-- Pantalla de victoria -->
-    <div id="victoryScreen" class="victory-screen">
-        <div class="victory-title">🎉 ¡Felicitaciones! 🎉</div>
-        <div class="victory-stats" id="victoryStats"></div>
-        <div class="victory-buttons">
-            <button class="btn" onclick="repeatGroup()">Repetir Grupo</button>
-            <button class="btn btn-secondary" onclick="changeGroup()">Elegir Otro Grupo</button>
-        </div>
-    </div>
+    <div class="game-container"></div>
 
     <script>
-        // Datos de los grupos temáticos
-        const groups = {
+        // Diferentes grupos de palabras en inglés organizados por temas
+        const wordGroups = {
             casa: {
                 name: "🏠 Casa y Hogar",
+                description: "Objetos del hogar",
                 words: [
-                    { english: "house", spanish: "casa", pronunciation: "/haʊs/" },
-                    { english: "door", spanish: "puerta", pronunciation: "/dɔːr/" },
-                    { english: "window", spanish: "ventana", pronunciation: "/ˈwɪndoʊ/" },
-                    { english: "bed", spanish: "cama", pronunciation: "/bed/" },
-                    { english: "table", spanish: "mesa", pronunciation: "/ˈteɪbəl/" },
-                    { english: "chair", spanish: "silla", pronunciation: "/tʃer/" },
-                    { english: "kitchen", spanish: "cocina", pronunciation: "/ˈkɪtʃən/" },
-                    { english: "bathroom", spanish: "baño", pronunciation: "/ˈbæθruːm/" },
-                    { english: "room", spanish: "habitación", pronunciation: "/ruːm/" },
-                    { english: "garden", spanish: "jardín", pronunciation: "/ˈɡɑːrdən/" }
+                    {english: 'house', spanish: 'casa', pronunciation: '/haʊs/'},
+                    {english: 'door', spanish: 'puerta', pronunciation: '/dɔr/'},
+                    {english: 'window', spanish: 'ventana', pronunciation: '/ˈwɪndoʊ/'},
+                    {english: 'bed', spanish: 'cama', pronunciation: '/bɛd/'},
+                    {english: 'table', spanish: 'mesa', pronunciation: '/ˈteɪbəl/'},
+                    {english: 'chair', spanish: 'silla', pronunciation: '/tʃɛr/'},
+                    {english: 'kitchen', spanish: 'cocina', pronunciation: '/ˈkɪtʃən/'},
+                    {english: 'bathroom', spanish: 'baño', pronunciation: '/ˈbæθˌrum/'},
+                    {english: 'room', spanish: 'habitación', pronunciation: '/rum/'},
+                    {english: 'garden', spanish: 'jardín', pronunciation: '/ˈgɑrdən/'}
                 ]
             },
             familia: {
                 name: "👨‍👩‍👧‍👦 Familia y Personas",
+                description: "Relaciones familiares",
                 words: [
-                    { english: "family", spanish: "familia", pronunciation: "/ˈfæməli/" },
-                    { english: "mother", spanish: "madre", pronunciation: "/ˈmʌðər/" },
-                    { english: "father", spanish: "padre", pronunciation: "/ˈfɑːðər/" },
-                    { english: "sister", spanish: "hermana", pronunciation: "/ˈsɪstər/" },
-                    { english: "brother", spanish: "hermano", pronunciation: "/ˈbrʌðər/" },
-                    { english: "baby", spanish: "bebé", pronunciation: "/ˈbeɪbi/" },
-                    { english: "friend", spanish: "amigo", pronunciation: "/frend/" },
-                    { english: "child", spanish: "niño", pronunciation: "/tʃaɪld/" },
-                    { english: "parent", spanish: "padre/madre", pronunciation: "/ˈperənt/" },
-                    { english: "love", spanish: "amor", pronunciation: "/lʌv/" }
+                    {english: 'family', spanish: 'familia', pronunciation: '/ˈfæməli/'},
+                    {english: 'mother', spanish: 'madre', pronunciation: '/ˈmʌðər/'},
+                    {english: 'father', spanish: 'padre', pronunciation: '/ˈfɑðər/'},
+                    {english: 'sister', spanish: 'hermana', pronunciation: '/ˈsɪstər/'},
+                    {english: 'brother', spanish: 'hermano', pronunciation: '/ˈbrʌðər/'},
+                    {english: 'baby', spanish: 'bebé', pronunciation: '/ˈbeɪbi/'},
+                    {english: 'friend', spanish: 'amigo', pronunciation: '/frɛnd/'},
+                    {english: 'child', spanish: 'niño', pronunciation: '/tʃaɪld/'},
+                    {english: 'parent', spanish: 'padre/madre', pronunciation: '/ˈpɛrənt/'},
+                    {english: 'love', spanish: 'amor', pronunciation: '/lʌv/'}
                 ]
             },
             comida: {
                 name: "🍎 Comida y Bebidas",
+                description: "Alimentos comunes",
                 words: [
-                    { english: "food", spanish: "comida", pronunciation: "/fuːd/" },
-                    { english: "water", spanish: "agua", pronunciation: "/ˈwɔːtər/" },
-                    { english: "bread", spanish: "pan", pronunciation: "/bred/" },
-                    { english: "fruit", spanish: "fruta", pronunciation: "/fruːt/" },
-                    { english: "meat", spanish: "carne", pronunciation: "/miːt/" },
-                    { english: "vegetables", spanish: "verduras", pronunciation: "/ˈvedʒtəbəlz/" },
-                    { english: "coffee", spanish: "café", pronunciation: "/ˈkɔːfi/" },
-                    { english: "milk", spanish: "leche", pronunciation: "/mɪlk/" },
-                    { english: "cheese", spanish: "queso", pronunciation: "/tʃiːz/" },
-                    { english: "chocolate", spanish: "chocolate", pronunciation: "/ˈtʃɔːklət/" }
+                    {english: 'food', spanish: 'comida', pronunciation: '/fud/'},
+                    {english: 'water', spanish: 'agua', pronunciation: '/ˈwɔtər/'},
+                    {english: 'bread', spanish: 'pan', pronunciation: '/brɛd/'},
+                    {english: 'fruit', spanish: 'fruta', pronunciation: '/frut/'},
+                    {english: 'meat', spanish: 'carne', pronunciation: '/mit/'},
+                    {english: 'vegetables', spanish: 'verduras', pronunciation: '/ˈvɛdʒtəbəlz/'},
+                    {english: 'coffee', spanish: 'café', pronunciation: '/ˈkɔfi/'},
+                    {english: 'milk', spanish: 'leche', pronunciation: '/mɪlk/'},
+                    {english: 'cheese', spanish: 'queso', pronunciation: '/tʃiz/'},
+                    {english: 'chocolate', spanish: 'chocolate', pronunciation: '/ˈtʃɔklət/'}
                 ]
             },
             naturaleza: {
                 name: "🌍 Naturaleza y Clima",
+                description: "Elementos naturales",
                 words: [
-                    { english: "nature", spanish: "naturaleza", pronunciation: "/ˈneɪtʃər/" },
-                    { english: "sun", spanish: "sol", pronunciation: "/sʌn/" },
-                    { english: "moon", spanish: "luna", pronunciation: "/muːn/" },
-                    { english: "rain", spanish: "lluvia", pronunciation: "/reɪn/" },
-                    { english: "wind", spanish: "viento", pronunciation: "/wɪnd/" },
-                    { english: "tree", spanish: "árbol", pronunciation: "/triː/" },
-                    { english: "flower", spanish: "flor", pronunciation: "/ˈflaʊər/" },
-                    { english: "mountain", spanish: "montaña", pronunciation: "/ˈmaʊntən/" },
-                    { english: "ocean", spanish: "océano", pronunciation: "/ˈoʊʃən/" },
-                    { english: "sky", spanish: "cielo", pronunciation: "/skaɪ/" }
+                    {english: 'nature', spanish: 'naturaleza', pronunciation: '/ˈneɪtʃər/'},
+                    {english: 'sun', spanish: 'sol', pronunciation: '/sʌn/'},
+                    {english: 'moon', spanish: 'luna', pronunciation: '/mun/'},
+                    {english: 'rain', spanish: 'lluvia', pronunciation: '/reɪn/'},
+                    {english: 'wind', spanish: 'viento', pronunciation: '/wɪnd/'},
+                    {english: 'tree', spanish: 'árbol', pronunciation: '/tri/'},
+                    {english: 'flower', spanish: 'flor', pronunciation: '/ˈflaʊər/'},
+                    {english: 'mountain', spanish: 'montaña', pronunciation: '/ˈmaʊntən/'},
+                    {english: 'ocean', spanish: 'océano', pronunciation: '/ˈoʊʃən/'},
+                    {english: 'sky', spanish: 'cielo', pronunciation: '/skaɪ/'}
                 ]
             },
             cuerpo: {
                 name: "👤 Cuerpo y Salud",
+                description: "Partes del cuerpo",
                 words: [
-                    { english: "body", spanish: "cuerpo", pronunciation: "/ˈbɑːdi/" },
-                    { english: "head", spanish: "cabeza", pronunciation: "/hed/" },
-                    { english: "eyes", spanish: "ojos", pronunciation: "/aɪz/" },
-                    { english: "hands", spanish: "manos", pronunciation: "/hændz/" },
-                    { english: "feet", spanish: "pies", pronunciation: "/fiːt/" },
-                    { english: "heart", spanish: "corazón", pronunciation: "/hɑːrt/" },
-                    { english: "face", spanish: "cara", pronunciation: "/feɪs/" },
-                    { english: "hair", spanish: "cabello", pronunciation: "/her/" },
-                    { english: "mouth", spanish: "boca", pronunciation: "/maʊθ/" },
-                    { english: "nose", spanish: "nariz", pronunciation: "/noʊz/" }
+                    {english: 'body', spanish: 'cuerpo', pronunciation: '/ˈbɑdi/'},
+                    {english: 'head', spanish: 'cabeza', pronunciation: '/hɛd/'},
+                    {english: 'eyes', spanish: 'ojos', pronunciation: '/aɪz/'},
+                    {english: 'hands', spanish: 'manos', pronunciation: '/hændz/'},
+                    {english: 'feet', spanish: 'pies', pronunciation: '/fit/'},
+                    {english: 'heart', spanish: 'corazón', pronunciation: '/hɑrt/'},
+                    {english: 'face', spanish: 'cara', pronunciation: '/feɪs/'},
+                    {english: 'hair', spanish: 'cabello', pronunciation: '/hɛr/'},
+                    {english: 'mouth', spanish: 'boca', pronunciation: '/maʊθ/'},
+                    {english: 'nose', spanish: 'nariz', pronunciation: '/noʊz/'}
                 ]
             },
             acciones: {
                 name: "🎯 Acciones Diarias",
+                description: "Verbos comunes",
                 words: [
-                    { english: "walk", spanish: "caminar", pronunciation: "/wɔːk/" },
-                    { english: "run", spanish: "correr", pronunciation: "/rʌn/" },
-                    { english: "eat", spanish: "comer", pronunciation: "/iːt/" },
-                    { english: "drink", spanish: "beber", pronunciation: "/drɪŋk/" },
-                    { english: "sleep", spanish: "dormir", pronunciation: "/sliːp/" },
-                    { english: "work", spanish: "trabajar", pronunciation: "/wɜːrk/" },
-                    { english: "study", spanish: "estudiar", pronunciation: "/ˈstʌdi/" },
-                    { english: "play", spanish: "jugar", pronunciation: "/pleɪ/" },
-                    { english: "read", spanish: "leer", pronunciation: "/riːd/" },
-                    { english: "write", spanish: "escribir", pronunciation: "/raɪt/" }
+                    {english: 'walk', spanish: 'caminar', pronunciation: '/wɔk/'},
+                    {english: 'run', spanish: 'correr', pronunciation: '/rʌn/'},
+                    {english: 'eat', spanish: 'comer', pronunciation: '/it/'},
+                    {english: 'drink', spanish: 'beber', pronunciation: '/drɪŋk/'},
+                    {english: 'sleep', spanish: 'dormir', pronunciation: '/slip/'},
+                    {english: 'work', spanish: 'trabajar', pronunciation: '/wɜrk/'},
+                    {english: 'study', spanish: 'estudiar', pronunciation: '/ˈstʌdi/'},
+                    {english: 'play', spanish: 'jugar', pronunciation: '/pleɪ/'},
+                    {english: 'read', spanish: 'leer', pronunciation: '/rid/'},
+                    {english: 'write', spanish: 'escribir', pronunciation: '/raɪt/'}
                 ]
             }
         };
 
         // Variables del juego
-        let currentGroup = null;
-        let gameCards = [];
-        let selectedCards = [];
-        let pairsFound = 0;
-        let attempts = 0;
+        let gameBoard = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
         let errors = 0;
-        let gameComplete = false;
-
-        // Inicializar el juego
-        function initGame() {
-            showGroupSelection();
-        }
+        let attempts = 0;
+        let selectedCards = [];
+        let gameActive = true;
+        let currentGroup = 'casa';
+        let englishWords = wordGroups[currentGroup].words;
 
         // Mostrar pantalla de selección de grupos
         function showGroupSelection() {
-            document.getElementById('groupSelection').classList.remove('hidden');
-            document.getElementById('gameContainer').classList.add('hidden');
-            document.getElementById('victoryScreen').classList.add('hidden');
+            const gameContainer = document.querySelector('.game-container');
             
-            const groupSelection = document.getElementById('groupSelection');
-            groupSelection.innerHTML = '';
-
-            Object.keys(groups).forEach(groupKey => {
-                const group = groups[groupKey];
-                const groupCard = document.createElement('div');
-                groupCard.className = 'group-card';
-                groupCard.onclick = () => selectGroup(groupKey);
-
-                const preview = group.words.slice(0, 5).map(word => 
-                    `<div class="preview-item">${word.english} - ${word.spanish}</div>`
+            let groupsHTML = '';
+            Object.keys(wordGroups).forEach(groupKey => {
+                const group = wordGroups[groupKey];
+                const previewWords = group.words.slice(0, 5).map(word => 
+                    `<span class="preview-word">${word.english}</span>`
                 ).join('');
-
-                groupCard.innerHTML = `
-                    <h3>${group.name}</h3>
-                    <div class="group-preview">
-                        ${preview}
+                
+                groupsHTML += `
+                    <div class="group-card" onclick="selectGroup('${groupKey}')">
+                        <h3>${group.name}</h3>
+                        <p>${group.description}</p>
+                        <div class="group-preview">
+                            ${previewWords}
+                        </div>
                     </div>
                 `;
-
-                groupSelection.appendChild(groupCard);
             });
+
+            gameContainer.innerHTML = `
+                <div class="group-selection">
+                    <h2>Elige tu Categoría 🎯</h2>
+                    <p>Selecciona un grupo de palabras en inglés para practicar</p>
+                    <div class="groups-grid">
+                        ${groupsHTML}
+                    </div>
+                    <button class="start-button" onclick="startGameWithGroup()">
+                        🎮 Comenzar Juego
+                    </button>
+                </div>
+            `;
         }
 
-        // Seleccionar grupo y empezar juego
+        // Seleccionar grupo
         function selectGroup(groupKey) {
-            currentGroup = groupKey;
-            startGame();
-        }
-
-        // Empezar juego
-        function startGame() {
-            document.getElementById('groupSelection').classList.add('hidden');
-            document.getElementById('gameContainer').classList.remove('hidden');
-            document.getElementById('victoryScreen').classList.add('hidden');
-
-            // Resetear variables
-            pairsFound = 0;
-            attempts = 0;
-            errors = 0;
-            selectedCards = [];
-            gameComplete = false;
-
-            // Crear cartas del juego
-            createGameCards();
-            updateStats();
-            clearMessage();
-            clearCollectionSlots();
-        }
-
-        // Crear las cartas del juego
-        function createGameCards() {
-            const words = groups[currentGroup].words;
-            gameCards = [];
-
-            // Crear pares de cartas
-            words.forEach((word, index) => {
-                // Carta con palabra en inglés
-                gameCards.push({
-                    id: `english_${index}`,
-                    type: 'english',
-                    word: word,
-                    pairId: index,
-                    revealed: false
-                });
-
-                // Carta con significado en español
-                gameCards.push({
-                    id: `spanish_${index}`,
-                    type: 'spanish',
-                    word: word,
-                    pairId: index,
-                    revealed: false
-                });
+            // Remover selección anterior
+            document.querySelectorAll('.group-card').forEach(card => {
+                card.classList.remove('selected');
             });
-
-            // Mezclar cartas
-            shuffleArray(gameCards);
-
-            // Renderizar cartas
-            renderGameBoard();
+            
+            // Seleccionar nuevo grupo
+            event.target.closest('.group-card').classList.add('selected');
+            currentGroup = groupKey;
+            englishWords = wordGroups[currentGroup].words;
         }
 
-        // Mezclar array
+        // Iniciar juego con el grupo seleccionado
+        function startGameWithGroup() {
+            if (!currentGroup) {
+                alert('Por favor selecciona un grupo primero');
+                return;
+            }
+            
+            initGame();
+        }
+
+        // Inicializar el juego
+        function initGame() {
+            // Usar palabras del grupo seleccionado
+            englishWords = wordGroups[currentGroup].words;
+            
+            // Crear pares de cartas (10 palabras × 2 = 20 cartas)
+            gameBoard = [];
+            englishWords.forEach(word => {
+                gameBoard.push({...word, id: Math.random(), type: 'english'});
+                gameBoard.push({...word, id: Math.random(), type: 'spanish'});
+            });
+            
+            // Mezclar las cartas
+            shuffleArray(gameBoard);
+            
+            // Resetear variables
+            flippedCards = [];
+            matchedPairs = 0;
+            errors = 0;
+            attempts = 0;
+            selectedCards = [];
+            gameActive = true;
+            
+            // Crear interfaz del juego
+            const gameContainer = document.querySelector('.game-container');
+            gameContainer.innerHTML = `
+                <div class="grid" id="gameGrid"></div>
+                
+                <div class="collection-area">
+                    <div class="collection-slot" id="slot1">
+                        <span style="color: #ccc;">Primera carta</span>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-continue hidden" id="continueBtn">Continuar ✨</button>
+                        <button class="btn btn-reset" id="resetBtn">Nuevo Juego 🔄</button>
+                        <button class="back-button" onclick="showGroupSelection()">⬅ Cambiar Grupo</button>
+                    </div>
+                    <div class="collection-slot" id="slot2">
+                        <span style="color: #ccc;">Segunda carta</span>
+                    </div>
+                </div>
+
+                <div class="message hidden" id="message"></div>
+            `;
+            
+            // Actualizar interfaz
+            updateScoreboard();
+            createGameGrid();
+            
+            // Agregar event listeners
+            document.getElementById('continueBtn').addEventListener('click', continueGame);
+            document.getElementById('resetBtn').addEventListener('click', initGame);
+        }
+
         function shuffleArray(array) {
             for (let i = array.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
@@ -673,190 +821,205 @@
             }
         }
 
-        // Renderizar el tablero de juego
-        function renderGameBoard() {
-            const gameBoard = document.getElementById('gameBoard');
-            gameBoard.innerHTML = '';
-
-            gameCards.forEach((card, index) => {
+        function createGameGrid() {
+            const grid = document.getElementById('gameGrid');
+            grid.innerHTML = '';
+            
+            gameBoard.forEach((card, index) => {
                 const cardElement = document.createElement('div');
                 cardElement.className = 'card';
-                cardElement.dataset.cardId = card.id;
-                cardElement.onclick = () => selectCard(index);
-
-                const isEnglish = card.type === 'english';
-                const displayWord = isEnglish ? card.word.english : card.word.spanish;
-                const secondaryWord = isEnglish ? card.word.spanish : card.word.english;
-
+                cardElement.dataset.index = index;
                 cardElement.innerHTML = `
-                    <div class="card-back">◉</div>
-                    <div class="card-front">
-                        <div class="english-word">${isEnglish ? displayWord : secondaryWord}</div>
-                        <div class="spanish-word">${isEnglish ? secondaryWord : displayWord}</div>
+                    <div class="card-face card-back"></div>
+                    <div class="card-face card-front">
+                        <div class="english-word">${card.english}</div>
+                        <div class="spanish-word">${card.spanish}</div>
+                        <div class="pronunciation">${card.pronunciation}</div>
                     </div>
                 `;
-
-                gameBoard.appendChild(cardElement);
+                
+                cardElement.addEventListener('click', () => selectCard(index, cardElement));
+                grid.appendChild(cardElement);
             });
         }
 
-        // Seleccionar carta
-        function selectCard(cardIndex) {
-            if (gameComplete || selectedCards.length >= 2) return;
+        function selectCard(index, cardElement) {
+            if (!gameActive || 
+                flippedCards.includes(index) || 
+                cardElement.classList.contains('matched') ||
+                selectedCards.length >= 2) {
+                return;
+            }
 
-            const card = gameCards[cardIndex];
-            if (card.revealed || selectedCards.includes(cardIndex)) return;
-
-            // Voltear carta
-            const cardElement = document.querySelector(`[data-card-id="${card.id}"]`);
-            cardElement.classList.add('revealed', 'flipped');
+            // Voltear carta y marcarla como seleccionada
+            cardElement.classList.add('flipped', 'selected');
+            flippedCards.push(index);
             
-            selectedCards.push(cardIndex);
+            // Mover carta al área de colección
+            moveToCollection(cardElement, gameBoard[index]);
+        }
 
-            // Mostrar en área de colección
-            showCardInCollection(card, selectedCards.length);
+        function moveToCollection(cardElement, cardData) {
+            const targetSlot = selectedCards.length === 0 ? 'slot1' : 'slot2';
+            
+            // Crear carta en el área de colección
+            createCollectionCard(targetSlot, cardData);
+            
+            // Añadir carta seleccionada
+            selectedCards.push({
+                element: cardElement,
+                data: cardData,
+                index: flippedCards[flippedCards.length - 1]
+            });
 
-            // Si se han seleccionado 2 cartas, comparar
+            // Si es la segunda carta, comparar
             if (selectedCards.length === 2) {
-                setTimeout(() => compareCards(), 1000);
+                setTimeout(() => compareCards(), 500);
             }
         }
 
-        // Mostrar carta en área de colección
-        function showCardInCollection(card, slotNumber) {
-            const slot = document.getElementById(`slot${slotNumber}`);
-            const isEnglish = card.type === 'english';
-            
-            slot.classList.add('filled');
+        function createCollectionCard(slotId, cardData) {
+            const slot = document.getElementById(slotId);
             slot.innerHTML = `
                 <div class="collection-card">
-                    <div class="collection-english">${card.word.english}</div>
-                    <div class="collection-spanish">${card.word.spanish}</div>
-                    <div class="collection-pronunciation">${card.word.pronunciation}</div>
+                    <div class="english-word">${cardData.english}</div>
+                    <div class="spanish-word">${cardData.spanish}</div>
+                    <div class="pronunciation">${cardData.pronunciation}</div>
                 </div>
             `;
+            slot.classList.add('filled');
         }
 
-        // Comparar cartas seleccionadas
         function compareCards() {
             attempts++;
-            
-            const card1 = gameCards[selectedCards[0]];
-            const card2 = gameCards[selectedCards[1]];
+            updateScoreboard();
 
-            if (card1.pairId === card2.pairId) {
+            const card1 = selectedCards[0];
+            const card2 = selectedCards[1];
+
+            if (card1.data.english === card2.data.english) {
                 // ¡Pareja encontrada!
-                card1.revealed = true;
-                card2.revealed = true;
-                pairsFound++;
+                matchedPairs++;
+                updateScoreboard();
                 
-                showMessage('success', `¡Excelente! Has encontrado la pareja: ${card1.word.english} - ${card1.word.spanish}`);
+                // Marcar cartas como emparejadas
+                card1.element.classList.add('matched');
+                card2.element.classList.add('matched');
                 
-                // Verificar si el juego está completo
-                if (pairsFound === 10) {
-                    gameComplete = true;
-                    setTimeout(() => showVictory(), 2000);
+                showMessage('¡Excelente! 🎉 Has encontrado una pareja', 'success');
+                document.getElementById('continueBtn').classList.remove('hidden');
+                
+                // Verificar si el juego terminó
+                if (matchedPairs === 10) {
+                    setTimeout(() => showVictory(), 1000);
                 }
             } else {
                 // No es pareja
                 errors++;
-                showMessage('error', 'No es una pareja. ¡Inténtalo de nuevo!');
+                updateScoreboard();
+                showMessage('No es pareja. ¡Inténtalo de nuevo! 🤔', 'error');
                 
-                // Ocultar cartas después de un momento
+                // Devolver cartas después de un momento
                 setTimeout(() => {
-                    const cardElement1 = document.querySelector(`[data-card-id="${card1.id}"]`);
-                    const cardElement2 = document.querySelector(`[data-card-id="${card2.id}"]`);
-                    
-                    cardElement1.classList.remove('revealed', 'flipped');
-                    cardElement2.classList.remove('revealed', 'flipped');
-                    
-                    clearCollectionSlots();
-                    selectedCards = [];
-                }, 2000);
-            }
-
-            updateStats();
-        }
-
-        // Continuar después de encontrar pareja
-        function continueGame() {
-            clearMessage();
-            clearCollectionSlots();
-            selectedCards = [];
-        }
-
-        // Mostrar mensaje
-        function showMessage(type, text) {
-            const message = document.getElementById('message');
-            const messageText = document.getElementById('messageText');
-            const continueBtn = document.getElementById('continueBtn');
-            
-            message.className = `message ${type}`;
-            messageText.textContent = text;
-            message.style.display = 'block';
-            
-            if (type === 'success') {
-                continueBtn.style.display = 'inline-block';
-            } else {
-                continueBtn.style.display = 'none';
+                    returnCards();
+                }, 1500);
             }
         }
 
-        // Limpiar mensaje
-        function clearMessage() {
-            document.getElementById('message').style.display = 'none';
-        }
-
-        // Limpiar slots de colección
-        function clearCollectionSlots() {
-            ['slot1', 'slot2'].forEach(slotId => {
-                const slot = document.getElementById(slotId);
-                slot.classList.remove('filled');
-                slot.innerHTML = `<div class="slot-label">${slotId === 'slot1' ? 'Primera' : 'Segunda'} Tarjeta</div>`;
+        function returnCards() {
+            selectedCards.forEach(selectedCard => {
+                selectedCard.element.classList.remove('flipped', 'selected');
+                flippedCards = flippedCards.filter(index => index !== selectedCard.index);
             });
+            
+            clearCollectionArea();
+            selectedCards = [];
+            hideMessage();
         }
 
-        // Actualizar estadísticas
-        function updateStats() {
-            document.getElementById('pairsFound').textContent = pairsFound;
-            document.getElementById('attempts').textContent = attempts;
+        function clearCollectionArea() {
+            const slot1 = document.getElementById('slot1');
+            const slot2 = document.getElementById('slot2');
+            if (slot1) {
+                slot1.innerHTML = '<span style="color: #ccc;">Primera carta</span>';
+                slot1.classList.remove('filled');
+            }
+            if (slot2) {
+                slot2.innerHTML = '<span style="color: #ccc;">Segunda carta</span>';
+                slot2.classList.remove('filled');
+            }
+            const continueBtn = document.getElementById('continueBtn');
+            if (continueBtn) {
+                continueBtn.classList.add('hidden');
+            }
+        }
+
+        function hideMessage() {
+            const message = document.getElementById('message');
+            if (message) {
+                message.classList.add('hidden');
+            }
+        }
+
+        function continueGame() {
+            // Limpiar las cartas volteadas que ya fueron emparejadas
+            selectedCards.forEach(selectedCard => {
+                selectedCard.element.classList.remove('flipped', 'selected');
+            });
+            
+            clearCollectionArea();
+            selectedCards = [];
+            hideMessage();
+        }
+
+        function updateScoreboard() {
+            document.getElementById('pairsFound').textContent = matchedPairs;
             document.getElementById('errors').textContent = errors;
+            document.getElementById('attempts').textContent = attempts;
         }
 
-        // Mostrar pantalla de victoria
+        function showMessage(text, type) {
+            const message = document.getElementById('message');
+            message.textContent = text;
+            message.className = `message ${type}`;
+            message.classList.remove('hidden');
+        }
+
         function showVictory() {
-            document.getElementById('gameContainer').classList.add('hidden');
-            document.getElementById('victoryScreen').classList.remove('hidden');
+            const gameContainer = document.querySelector('.game-container');
+            const accuracy = attempts > 0 ? Math.round((matchedPairs / attempts) * 100) : 100;
+            const groupName = wordGroups[currentGroup].name;
             
-            const accuracy = attempts > 0 ? Math.round((pairsFound / attempts) * 100) : 0;
-            
-            document.getElementById('victoryStats').innerHTML = `
-                <strong>¡Has completado el grupo "${groups[currentGroup].name}"!</strong><br><br>
-                📊 Estadísticas Finales:<br>
-                🎯 Pares encontrados: ${pairsFound}/10<br>
-                🔄 Intentos totales: ${attempts}<br>
-                ❌ Errores: ${errors}<br>
-                📈 Precisión: ${accuracy}%
+            gameContainer.innerHTML = `
+                <div class="victory">
+                    <h2>🎊 ¡Felicitaciones! 🎊</h2>
+                    <p style="font-size: 1.2em; margin-bottom: 20px;">
+                        Has completado el grupo: <strong>${groupName}</strong>
+                    </p>
+                    <div style="background: #f0f8ff; padding: 20px; border-radius: 15px; margin: 20px 0;">
+                        <h3>Estadísticas Finales:</h3>
+                        <p><strong>Pares encontrados:</strong> ${matchedPairs} de 10</p>
+                        <p><strong>Errores:</strong> ${errors}</p>
+                        <p><strong>Intentos totales:</strong> ${attempts}</p>
+                        <p><strong>Precisión:</strong> ${accuracy}%</p>
+                    </div>
+                    <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                        <button class="btn btn-continue" onclick="initGame()">
+                            🔄 Repetir Grupo
+                        </button>
+                        <button class="start-button" onclick="showGroupSelection()">
+                            🎯 Elegir Otro Grupo
+                        </button>
+                    </div>
+                </div>
             `;
         }
 
-        // Repetir grupo actual
-        function repeatGroup() {
-            startGame();
-        }
-
-        // Cambiar grupo
-        function changeGroup() {
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mostrar pantalla de selección al cargar
             showGroupSelection();
-        }
-
-        // Nuevo juego (mismo grupo)
-        function newGame() {
-            startGame();
-        }
-
-        // Inicializar cuando se carga la página
-        window.onload = initGame;
+        });
     </script>
 </body>
 </html>
