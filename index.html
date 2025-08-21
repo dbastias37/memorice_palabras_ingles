@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chinese Characters Memory Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+            overflow-x: auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .score-board {
+            display: flex;
+            gap: 30px;
+            background: rgba(255,255,255,0.9);
+            padding: 15px 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .score-item {
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .score-number {
+            font-size: 1.5em;
+            color: #4CAF50;
+        }
+
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            max-width: 500px;
+        }
+
+        .card {
+            width: 70px;
+            height: 70px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            transform-style: preserve-3d;
+            z-index: 1;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+            z-index: 10;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+            z-index: 20;
+        }
+
+        .card.selected {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .card.matched {
+            opacity: 0.5;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .card.flying {
+            animation: flyToCollection 0.8s ease-in-out forwards;
+            z-index: 1000;
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .card-back {
+            background: linear-gradient(45deg, #8B4513, #D2691E);
+            border: 3px solid #654321;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-back::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 35px;
+            height: 35px;
+            background: radial-gradient(circle, #FFD700, #FFA500);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: inset 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .card-back::after {
+            content: '龍';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 18px;
+            color: #8B0000;
+            font-weight: bold;
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #fff, #f8f8f8);
+            border: 2px solid #ddd;
+            transform: rotateY(180deg);
+            padding: 6px;
+        }
+
+        .chinese-char {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .translation {
+            font-size: 10px;
+            color: #666;
+            text-align: center;
+            line-height: 1.1;
+            margin-bottom: 2px;
+            font-weight: 500;
+        }
+
+        .pinyin {
+            font-size: 9px;
+            color: #888;
+            font-style: italic;
+        }
+
+        .collection-area {
+            background: rgba(255,255,255,0.9);
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            min-height: 350px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .collection-slot {
+            width: 300px;
+            height: 300px;
+            border: 3px dashed #ccc;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #f9f9f9;
+            transition: all 0.3s ease;
+        }
+
+        .collection-slot.filled {
+            border-color: #4CAF50;
+            background: #e8f5e8;
+        }
+
+        .collection-card {
+            width: 290px;
+            height: 290px;
+            background: linear-gradient(135deg, #fff, #f8f8f8);
+            border: 2px solid #4CAF50;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+
+        .collection-card .chinese-char {
+            font-size: 80px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .collection-card .translation {
+            font-size: 24px;
+            color: #666;
+            text-align: center;
+            line-height: 1.2;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .collection-card .pinyin {
+            font-size: 20px;
+            color: #888;
+            font-style: italic;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+        }
+
+        .btn-continue {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .message {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .group-selection {
+            background: rgba(255,255,255,0.95);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+            max-width: 800px;
+            margin: 20px;
+        }
+
+        .group-selection h2 {
+            color: #4CAF50;
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .group-selection p {
+            font-size: 1.1em;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .groups-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .group-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border: 3px solid #dee2e6;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .group-card:hover {
+            transform: translateY(-5px);
+            border-color: #4CAF50;
+            background: linear-gradient(135deg, #e8f5e8, #d4edda);
+            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.3);
+        }
+
+        .group-card.selected {
+            border-color: #4CAF50;
+            background: linear-gradient(135deg, #e8f5e8, #d4edda);
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .group-card h3 {
+            font-size: 1.4em;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .group-card p {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .group-preview {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .preview-char {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .start-button {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .start-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        .start-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .back-button {
+            background: linear-gradient(135deg, #6c757d, #5a6268);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1em;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-left: 15px;
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(108, 117, 125, 0.3);
+        }
+
+        .victory {
+            background: rgba(255,255,255,0.95);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .victory h2 {
+            color: #4CAF50;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            animation: bounce 1s ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-20px); }
+            60% { transform: translateY(-10px); }
+        }
+
+        @keyframes flyToCollection {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2) translateY(-20px); }
+            100% { transform: scale(1) translateY(0); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 12px;
+                padding: 20px;
+                max-width: 95vw;
+            }
+            
+            .card {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .chinese-char {
+                font-size: 20px;
+            }
+            
+            .translation {
+                font-size: 9px;
+            }
+            
+            .pinyin {
+                font-size: 8px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .collection-slot {
+                width: 200px;
+                height: 200px;
+            }
+
+            .collection-card {
+                width: 190px;
+                height: 190px;
+                padding: 15px;
+            }
+
+            .collection-card .chinese-char {
+                font-size: 60px;
+                margin-bottom: 10px;
+            }
+
+            .collection-card .translation {
+                font-size: 18px;
+                margin-bottom: 8px;
+            }
+
+            .collection-card .pinyin {
+                font-size: 16px;
+            }
+
+            .collection-area {
+                flex-direction: column;
+                gap: 15px;
+                min-height: auto;
+                padding: 15px;
+            }
+
+            .action-buttons {
+                order: 2;
+            }
+
+            .groups-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .group-selection {
+                padding: 25px 15px;
+                margin: 10px;
+            }
+
+            .group-selection h2 {
+                font-size: 1.8em;
+            }
+
+            .group-card {
+                padding: 15px;
+            }
+
+            .start-button {
+                padding: 12px 30px;
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🀄 Chinese Characters Memory Game 🀄</h1>
+        <p style="color: rgba(255,255,255,0.9); font-size: 1.1em; margin-top: 5px;">Choose your favorite category and learn while playing</p>
+    </div>
+
+    <div class="score-board">
+        <div class="score-item">
+            <div>Pairs Found</div>
+            <div class="score-number" id="pairsFound">0</div>
+        </div>
+        <div class="score-item">
+            <div>Errors</div>
+            <div class="score-number" id="errors">0</div>
+        </div>
+        <div class="score-item">
+            <div>Attempts</div>
+            <div class="score-number" id="attempts">0</div>
+        </div>
+    </div>
+
+    <div class="game-container"></div>
+
+    <script>
+        // Different groups of Chinese characters organized by themes
+        const characterGroups = {
+            basics: {
+                name: "🌟 Basics",
+                description: "Fundamental words to get started",
+                characters: [
+                    {char: '你', english: 'you', pinyin: 'nǐ'},
+                    {char: '好', english: 'good/hello', pinyin: 'hǎo'},
+                    {char: '我', english: 'I/me', pinyin: 'wǒ'},
+                    {char: '是', english: 'to be', pinyin: 'shì'},
+                    {char: '不', english: 'no/not', pinyin: 'bù'},
+                    {char: '有', english: 'to have', pinyin: 'yǒu'},
+                    {char: '人', english: 'person', pinyin: 'rén'},
+                    {char: '大', english: 'big', pinyin: 'dà'},
+                    {char: '小', english: 'small', pinyin: 'xiǎo'},
+                    {char: '多', english: 'many/much', pinyin: 'duō'}
+                ]
+            },
+            family: {
+                name: "👨‍👩‍👧‍👦 Family",
+                description: "Family members",
+                characters: [
+                    {char: '家', english: 'family/home', pinyin: 'jiā'},
+                    {char: '爸', english: 'dad', pinyin: 'bà'},
+                    {char: '妈', english: 'mom', pinyin: 'mā'},
+                    {char: '儿', english: 'son/child', pinyin: 'ér'},
+                    {char: '女', english: 'daughter/woman', pinyin: 'nǚ'},
+                    {char: '哥', english: 'older brother', pinyin: 'gē'},
+                    {char: '姐', english: 'older sister', pinyin: 'jiě'},
+                    {char: '弟', english: 'younger brother', pinyin: 'dì'},
+                    {char: '妹', english: 'younger sister', pinyin: 'mèi'},
+                    {char: '爱', english: 'love', pinyin: 'ài'}
+                ]
+            },
+            food: {
+                name: "🍜 Food",
+                description: "Food and drinks",
+                characters: [
+                    {char: '吃', english: 'to eat', pinyin: 'chī'},
+                    {char: '喝', english: 'to drink', pinyin: 'hē'},
+                    {char: '饭', english: 'rice/meal', pinyin: 'fàn'},
+                    {char: '面', english: 'noodles', pinyin: 'miàn'},
+                    {char: '肉', english: 'meat', pinyin: 'ròu'},
+                    {char: '鱼', english: 'fish', pinyin: 'yú'},
+                    {char: '菜', english: 'vegetables/dish', pinyin: 'cài'},
+                    {char: '水', english: 'water', pinyin: 'shuǐ'},
+                    {char: '茶', english: 'tea', pinyin: 'chá'},
+                    {char: '咖', english: 'coffee', pinyin: 'kā'}
+                ]
+            },
+            nature: {
+                name: "🌱 Nature",
+                description: "Natural elements",
+                characters: [
+                    {char: '日', english: 'sun/day', pinyin: 'rì'},
+                    {char: '月', english: 'moon/month', pinyin: 'yuè'},
+                    {char: '天', english: 'sky/day', pinyin: 'tiān'},
+                    {char: '山', english: 'mountain', pinyin: 'shān'},
+                    {char: '海', english: 'sea/ocean', pinyin: 'hǎi'},
+                    {char: '树', english: 'tree', pinyin: 'shù'},
+                    {char: '花', english: 'flower', pinyin: 'huā'},
+                    {char: '鸟', english: 'bird', pinyin: 'niǎo'},
+                    {char: '风', english: 'wind', pinyin: 'fēng'},
+                    {char: '雨', english: 'rain', pinyin: 'yǔ'}
+                ]
+            },
+            body: {
+                name: "👤 Body",
+                description: "Body parts",
+                characters: [
+                    {char: '头', english: 'head', pinyin: 'tóu'},
+                    {char: '眼', english: 'eye', pinyin: 'yǎn'},
+                    {char: '耳', english: 'ear', pinyin: 'ěr'},
+                    {char: '鼻', english: 'nose', pinyin: 'bí'},
+                    {char: '口', english: 'mouth', pinyin: 'kǒu'},
+                    {char: '手', english: 'hand', pinyin: 'shǒu'},
+                    {char: '脚', english: 'foot', pinyin: 'jiǎo'},
+                    {char: '心', english: 'heart', pinyin: 'xīn'},
+                    {char: '身', english: 'body', pinyin: 'shēn'},
+                    {char: '脸', english: 'face', pinyin: 'liǎn'}
+                ]
+            },
+            actions: {
+                name: "🏃‍♂️ Actions",
+                description: "Common verbs and actions",
+                characters: [
+                    {char: '走', english: 'to walk', pinyin: 'zǒu'},
+                    {char: '跑', english: 'to run', pinyin: 'pǎo'},
+                    {char: '看', english: 'to see/look', pinyin: 'kàn'},
+                    {char: '听', english: 'to listen', pinyin: 'tīng'},
+                    {char: '说', english: 'to speak/say', pinyin: 'shuō'},
+                    {char: '读', english: 'to read', pinyin: 'dú'},
+                    {char: '写', english: 'to write', pinyin: 'xiě'},
+                    {char: '学', english: 'to study', pinyin: 'xué'},
+                    {char: '睡', english: 'to sleep', pinyin: 'shuì'},
+                    {char: '笑', english: 'to laugh', pinyin: 'xiào'}
+                ]
+            }
+        };
+
+        // Game variables
+        let gameBoard = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let errors = 0;
+        let attempts = 0;
+        let selectedCards = [];
+        let gameActive = true;
+        let currentGroup = 'basics';
+        let chineseCharacters = characterGroups[currentGroup].characters;
+
+        // Show group selection screen
+        function showGroupSelection() {
+            const gameContainer = document.querySelector('.game-container');
+            
+            let groupsHTML = '';
+            Object.keys(characterGroups).forEach(groupKey => {
+                const group = characterGroups[groupKey];
+                const previewChars = group.characters.slice(0, 5).map(char => 
+                    `<span class="preview-char">${char.char}</span>`
+                ).join('');
+                
+                groupsHTML += `
+                    <div class="group-card" onclick="selectGroup('${groupKey}')">
+                        <h3>${group.name}</h3>
+                        <p>${group.description}</p>
+                        <div class="group-preview">
+                            ${previewChars}
+                        </div>
+                    </div>
+                `;
+            });
+
+            gameContainer.innerHTML = `
+                <div class="group-selection">
+                    <h2>Choose Your Category 🎯</h2>
+                    <p>Select a group of Chinese characters to practice</p>
+                    <div class="groups-grid">
+                        ${groupsHTML}
+                    </div>
+                    <button class="start-button" onclick="startGameWithGroup()">
+                        🎮 Start Game
+                    </button>
+                </div>
+            `;
+        }
+
+        // Select group
+        function selectGroup(groupKey) {
+            // Remove previous selection
+            document.querySelectorAll('.group-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Select new group
+            event.target.closest('.group-card').classList.add('selected');
+            currentGroup = groupKey;
+            chineseCharacters = characterGroups[currentGroup].characters;
+        }
+
+        // Start game with selected group
+        function startGameWithGroup() {
+            if (!currentGroup) {
+                alert('Please select a group first');
+                return;
+            }
+            
+            initGame();
+        }
+
+        // Initialize the game
+        function initGame() {
+            // Use characters from selected group
+            chineseCharacters = characterGroups[currentGroup].characters;
+            
+            // Create pairs of cards (10 characters × 2 = 20 cards)
+            gameBoard = [];
+            chineseCharacters.forEach(char => {
+                gameBoard.push({...char, id: Math.random()});
+                gameBoard.push({...char, id: Math.random()});
+            });
+            
+            // Shuffle the cards
+            shuffleArray(gameBoard);
+            
+            // Reset variables
+            flippedCards = [];
+            matchedPairs = 0;
+            errors = 0;
+            attempts = 0;
+            selectedCards = [];
+            gameActive = true;
+            
+            // Create game interface
+            const gameContainer = document.querySelector('.game-container');
+            gameContainer.innerHTML = `
+                <div class="grid" id="gameGrid"></div>
+                
+                <div class="collection-area">
+                    <div class="collection-slot" id="slot1">
+                        <span style="color: #ccc;">First card</span>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-continue hidden" id="continueBtn">Continue ✨</button>
+                        <button class="btn btn-reset" id="resetBtn">New Game 🔄</button>
+                        <button class="back-button" onclick="showGroupSelection()">⬅ Change Group</button>
+                    </div>
+                    <div class="collection-slot" id="slot2">
+                        <span style="color: #ccc;">Second card</span>
+                    </div>
+                </div>
+
+                <div class="message hidden" id="message"></div>
+            `;
+            
+            // Update interface
+            updateScoreboard();
+            createGameGrid();
+            
+            // Add event listeners
+            document.getElementById('continueBtn').addEventListener('click', continueGame);
+            document.getElementById('resetBtn').addEventListener('click', initGame);
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function createGameGrid() {
+            const grid = document.getElementById('gameGrid');
+            grid.innerHTML = '';
+            
+            gameBoard.forEach((card, index) => {
+                const cardElement = document.createElement('div');
+                cardElement.className = 'card';
+                cardElement.dataset.index = index;
+                cardElement.innerHTML = `
+                    <div class="card-face card-back"></div>
+                    <div class="card-face card-front">
+                        <div class="chinese-char">${card.char}</div>
+                        <div class="translation">${card.english}</div>
+                        <div class="pinyin">${card.pinyin}</div>
+                    </div>
+                `;
+                
+                cardElement.addEventListener('click', () => selectCard(index, cardElement));
+                grid.appendChild(cardElement);
+            });
+        }
+
+        function selectCard(index, cardElement) {
+            if (!gameActive || 
+                flippedCards.includes(index) || 
+                cardElement.classList.contains('matched') ||
+                selectedCards.length >= 2) {
+                return;
+            }
+
+            // Flip card and mark as selected
+            cardElement.classList.add('flipped', 'selected');
+            flippedCards.push(index);
+            
+            // Move card to collection area
+            moveToCollection(cardElement, gameBoard[index]);
+        }
+
+        function moveToCollection(cardElement, cardData) {
+            const targetSlot = selectedCards.length === 0 ? 'slot1' : 'slot2';
+            
+            // Create card in collection area
+            createCollectionCard(targetSlot, cardData);
+            
+            // Add selected card
+            selectedCards.push({
+                element: cardElement,
+                data: cardData,
+                index: flippedCards[flippedCards.length - 1]
+            });
+
+            // If it's the second card, compare
+            if (selectedCards.length === 2) {
+                setTimeout(() => compareCards(), 500);
+            }
+        }
+
+        function createCollectionCard(slotId, cardData) {
+            const slot = document.getElementById(slotId);
+            slot.innerHTML = `
+                <div class="collection-card">
+                    <div class="chinese-char">${cardData.char}</div>
+                    <div class="translation">${cardData.english}</div>
+                    <div class="pinyin">${cardData.pinyin}</div>
+                </div>
+            `;
+            slot.classList.add('filled');
+        }
+
+        function compareCards() {
+            attempts++;
+            updateScoreboard();
+
+            const card1 = selectedCards[0];
+            const card2 = selectedCards[1];
+
+            if (card1.data.char === card2.data.char) {
+                // Pair found!
+                matchedPairs++;
+                updateScoreboard();
+                
+                // Mark cards as matched
+                card1.element.classList.add('matched');
+                card2.element.classList.add('matched');
+                
+                showMessage('Excellent! 🎉 You found a pair', 'success');
+                document.getElementById('continueBtn').classList.remove('hidden');
+                
+                // Check if game is complete
+                if (matchedPairs === 10) {
+                    setTimeout(() => showVictory(), 1000);
+                }
+            } else {
+                // Not a pair
+                errors++;
+                updateScoreboard();
+                showMessage('Not a pair. Try again! 🤔', 'error');
+                
+                // Return cards after a moment
+                setTimeout(() => {
+                    returnCards();
+                }, 1500);
+            }
+        }
+
+        function returnCards() {
+            selectedCards.forEach(selectedCard => {
+                selectedCard.element.classList.remove('flipped', 'selected');
+                flippedCards = flippedCards.filter(index => index !== selectedCard.index);
+            });
+            
+            clearCollectionArea();
+            selectedCards = [];
+            hideMessage();
+        }
+
+        function clearCollectionArea() {
+            const slot1 = document.getElementById('slot1');
+            const slot2 = document.getElementById('slot2');
+            if (slot1) {
+                slot1.innerHTML = '<span style="color: #ccc;">First card</span>';
+                slot1.classList.remove('filled');
+            }
+            if (slot2) {
+                slot2.innerHTML = '<span style="color: #ccc;">Second card</span>';
+                slot2.classList.remove('filled');
+            }
+            const continueBtn = document.getElementById('continueBtn');
+            if (continueBtn) {
+                continueBtn.classList.add('hidden');
+            }
+        }
+
+        function hideMessage() {
+            const message = document.getElementById('message');
+            if (message) {
+                message.classList.add('hidden');
+            }
+        }
+
+        function continueGame() {
+            // Clear flipped cards that were already matched
+            selectedCards.forEach(selectedCard => {
+                selectedCard.element.classList.remove('flipped', 'selected');
+            });
+            
+            clearCollectionArea();
+            selectedCards = [];
+            hideMessage();
+        }
+
+        function updateScoreboard() {
+            document.getElementById('pairsFound').textContent = matchedPairs;
+            document.getElementById('errors').textContent = errors;
+            document.getElementById('attempts').textContent = attempts;
+        }
+
+        function showMessage(text, type) {
+            const message = document.getElementById('message');
+            message.textContent = text;
+            message.className = `message ${type}`;
+            message.classList.remove('hidden');
+        }
+
+        function showVictory() {
+            const gameContainer = document.querySelector('.game-container');
+            const accuracy = attempts > 0 ? Math.round((matchedPairs / attempts) * 100) : 100;
+            const groupName = characterGroups[currentGroup].name;
+            
+            gameContainer.innerHTML = `
+                <div class="victory">
+                    <h2>🎊 Congratulations! 🎊</h2>
+                    <p style="font-size: 1.2em; margin-bottom: 20px;">
+                        You completed the group: <strong>${groupName}</strong>
+                    </p>
+                    <div style="background: #f0f8ff; padding: 20px; border-radius: 15px; margin: 20px 0;">
+                        <h3>Final Statistics:</h3>
+                        <p><strong>Pairs found:</strong> ${matchedPairs} of 10</p>
+                        <p><strong>Errors:</strong> ${errors}</p>
+                        <p><strong>Total attempts:</strong> ${attempts}</p>
+                        <p><strong>Accuracy:</strong> ${accuracy}%</p>
+                    </div>
+                    <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                        <button class="btn btn-continue" onclick="initGame()">
+                            🔄 Repeat Group
+                        </button>
+                        <button class="start-button" onclick="showGroupSelection()">
+                            🎯 Choose Another Group
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show selection screen on load
+            showGroupSelection();
+        });
+    </script>
+</body>
+</html>
